@@ -1,7 +1,8 @@
-# Manuscript template
+# The endocannabinoid system in colorectal cancer, by cell compartment
 
-The slope of the simulated regression is {{slope:.3f}}.
+Working draft. Every number comes from `results/numbers.json`.
 
-Sample size: {{n}}.
+## Step 1: single-cell map (descriptive)
 
-R-squared: {{r_squared:.3f}}.
+Of the {{n_genes}} genes, {{n_class.epithelial}} are carried mainly by epithelial cells in
+normal colonic mucosa, by the rules fixed in `config.yaml` before the data were read.
