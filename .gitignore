@@ -1,0 +1,35 @@
+node_modules
+dist
+build
+coverage
+*.tsbuildinfo
+*.log
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+keystore.properties
+*.jks
+*.keystore
+
+.DS_Store
+.idea
+
+# Expo / native (harmless on a web repo; do not commit generated CNG trees)
+.expo
+.expo-shared
+
+# Python / research
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data/raw/
+data/processed/
+results/
+paper/manuscript.md
