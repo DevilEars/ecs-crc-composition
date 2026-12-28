@@ -13,6 +13,7 @@ dependencies = [
     # 0.30.0, the newest release that allows pandas 3. Same fix as
     # DevilEars/cnr1-crc-composition. Raise it once lifelines supports pandas 3.
     "lifelines>=0.29",
+    "h5py>=3.16",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "pyyaml>=6.0.5",
