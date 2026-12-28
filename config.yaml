@@ -1,6 +1,59 @@
 # Analyses change through this file. Do not copy scripts.
-# Example entry (fetch skips cleanly when offline).
-datasets:
-  - name: example
-    url: https://example.com/nonexistent.csv
-    description: Documented example dataset. Replace with a public omics source.
+seed: 20261227
+
+# Step 1: a single-cell map of the endocannabinoid system in colorectal cancer and normal
+# mucosa. Descriptive: no tumour-versus-normal test is made in this step. The gene list,
+# compartments and classification rules below were fixed on 2026-12-27, before any
+# expression of these genes was read in this repository. CNR1 and CNR2 were analysed in
+# these datasets before (DevilEars/cnr1-crc-composition); the other genes were not.
+genes:
+  receptors: [CNR1, CNR2, GPR55, GPR18, GPR119, TRPV1, PPARA, PPARG]
+  synthesis: [NAPEPLD, DAGLA, DAGLB]
+  breakdown: [FAAH, FAAH2, MGLL, ABHD6, ABHD12, NAAA]
+  transport: [FABP5, FABP7]
+
+single_cell:
+  # Lee 2020: raw UMI text matrices (genes x cells) with the submitters' cell types
+  lee:
+    GSE132465: # Korean cohort; 23 patients, 10 with normal mucosa
+      counts: GSE132465_GEO_processed_CRC_10X_raw_UMI_count_matrix.txt.gz
+      annotation: GSE132465_GEO_processed_CRC_10X_cell_annotation.txt.gz
+      tumour: [Tumor]
+      normal: [Normal]
+    GSE144735: # Belgian cohort; 6 patients with core, border and normal (border left out)
+      counts: GSE144735_processed_KUL3_CRC_10X_raw_UMI_count_matrix.txt.gz
+      annotation: GSE144735_processed_KUL3_CRC_10X_annotation.txt.gz
+      tumour: [Tumor]
+      normal: [Normal]
+  # Lee 2020 Cell_type labels onto compartments
+  lee_compartments:
+    epithelial: [Epithelial cells]
+    stromal: [Stromal cells]
+    immune: [T cells, B cells, Myeloids, Mast cells]
+  # Pelka 2021: one 10x HDF5 matrix with cluster labels and sample metadata
+  pelka:
+    GSE178341:
+      counts: GSE178341_crc10x_full_c295v4_submit.h5
+      clusters: GSE178341_crc10x_full_c295v4_submit_cluster.csv.gz
+      metadata: GSE178341_crc10x_full_c295v4_submit_metatables.csv.gz
+      tumour: [T] # SPECIMEN_TYPE
+      normal: [N]
+      label: clTopLevel
+      compartments:
+        epithelial: [Epi]
+        stromal: [Strom]
+        immune: [TNKILC, B, Plasma, Myeloid, Mast]
+      # Cell-type shares, and so each compartment's share of a gene's counts, change by
+      # design in sorted samples: classification uses unsorted samples only
+      processing: [unsorted]
+
+  # Classification of each gene, per dataset, from normal tissue only
+  classification:
+    # Share of the gene's counts in normal tissue carried by epithelial cells
+    epithelial_min_share: 0.5 # at or above: epithelial
+    non_epithelial_max_share: 0.2 # at or below: non-epithelial; between: mixed
+    # Below this share of all normal cells detecting the gene: undetected
+    min_detection: 0.005
+    # A gene's overall class is the one it has in at least this many datasets;
+    # otherwise it is inconsistent
+    min_agree: 2
