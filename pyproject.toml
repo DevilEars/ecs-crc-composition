@@ -8,7 +8,11 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "lifelines>=0.30.3",
+    # lifelines 0.30.3 caps pandas below 3.0, and pandas is pinned to >=3.1.2 below,
+    # which makes the pair unsatisfiable. The floor stays low so the resolver picks
+    # 0.30.0, the newest release that allows pandas 3. Same fix as
+    # DevilEars/cnr1-crc-composition. Raise it once lifelines supports pandas 3.
+    "lifelines>=0.29",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "pyyaml>=6.0.4",
