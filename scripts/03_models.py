@@ -47,7 +47,8 @@ def main() -> None:
     by_comp, by_label, classes = [], [], {}
     for acc, (cells, missing) in datasets.items():
         print(f"{acc}: {len(cells)} cells; missing genes: {missing or 'none'}")
-        by_comp.append(sc.summarise(cells, genes, "compartment").assign(dataset=acc))
+        comp = sc.summarise(cells, genes, "compartment")
+        by_comp.append(comp.assign(dataset=acc))
         by_label.append(sc.summarise(cells, genes, "label").assign(dataset=acc))
         classes[acc] = sc.classify(cells, genes, rules)
         normal = cells[cells["tissue"] == "normal"]
@@ -60,6 +61,20 @@ def main() -> None:
             nums[f"{acc}.{row['gene']}.class"] = row["class"]
             nums[f"{acc}.{row['gene']}.share_epithelial"] = row["share_epithelial"]
             nums[f"{acc}.{row['gene']}.detect_frac"] = row["detect_frac"]
+        # Per-cell levels by compartment in normal tissue, and the cell mixture they are
+        # read against: the share-of-counts classification above depends on that mixture,
+        # so the manuscript reports both.
+        norm_comp = comp[comp["tissue"] == "normal"]
+        for _, row in norm_comp.iterrows():
+            key = f"{acc}.{row['gene']}.{row['compartment']}"
+            nums[f"{key}.cpm"] = row["cpm"]
+            nums[f"{key}.detect_frac"] = row["detect_frac"]
+        mix = norm_comp.drop_duplicates("compartment").set_index("compartment")[
+            "n_cells"
+        ]
+        for compartment, n in mix.items():
+            nums[f"{acc}.n_normal_cells.{compartment}"] = int(n)
+            nums[f"{acc}.share_cells.{compartment}"] = float(n / mix.sum())
 
     overall = sc.consensus(classes, rules["min_agree"])
     for _, row in overall.iterrows():
